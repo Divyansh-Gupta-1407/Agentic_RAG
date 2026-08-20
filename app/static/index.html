@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Analytics Engine</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Marked for Markdown Parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #9CA3AF;
+            border-radius: 50%;
+            margin-right: 4px;
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        .markdown-body p { margin-bottom: 0.75em; }
+        .markdown-body ul { list-style-type: disc; margin-left: 1.5em; margin-bottom: 0.75em; }
+        .markdown-body strong { font-weight: 600; color: #111827; }
+        .markdown-body h3 { font-size: 1.125rem; font-weight: 600; margin-top: 1em; margin-bottom: 0.5em; }
+        
+        .agent-badge {
+            font-size: 0.7rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 9999px;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+            font-weight: 500;
+        }
+        .agent-router { background: #E0E7FF; color: #4338CA; border: 1px solid #C7D2FE; }
+        .agent-rag { background: #DCFCE7; color: #15803D; border: 1px solid #BBF7D0; }
+        .agent-sql { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+    </style>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col font-sans">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 shadow-sm py-4 px-6 flex items-center justify-between z-10">
+        <div class="flex items-center gap-3">
+            <div class="bg-blue-600 text-white p-2 rounded-lg">
+                <i class="fa-solid fa-chart-network"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold text-slate-800 leading-tight">Multi-Agent Engine</h1>
+                <p class="text-xs text-slate-500">Powered by LangGraph & Gemini</p>
+            </div>
+        </div>
+        <div class="flex gap-2">
+            <span class="px-2 py-1 bg-green-100 text-green-700 text-xs rounded-full font-medium flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-green-500"></div> System Online</span>
+        </div>
+    </header>
+
+    <!-- Chat Container -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-6 w-full max-w-5xl mx-auto" id="chat-container">
+        <!-- Welcome Message -->
+        <div class="flex flex-col gap-2 w-full max-w-3xl mb-6">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <span class="text-xs font-semibold text-slate-500">Synthesizer Agent</span>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-4 shadow-sm text-slate-700">
+                <p>Hello! I am your Enterprise Analytics Engine. I can query internal databases (PostgreSQL) and search through our financial reports (Vector DB) simultaneously to answer your questions.</p>
+                <p class="mt-2 font-medium text-sm">Try asking:</p>
+                <ul class="text-sm text-blue-600 mt-1 space-y-1">
+                    <li class="cursor-pointer hover:underline" onclick="fillQuery('Summarize the Q3 financial report and compare the mentioned revenue against the Q3 Revenue in the internal metrics database.')">
+                        <i class="fa-regular fa-lightbulb text-amber-400 mr-1"></i> Summarize the Q3 report and compare revenue to our metrics database.
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <!-- Input Area -->
+    <footer class="bg-white border-t border-slate-200 p-4 w-full">
+        <div class="max-w-4xl mx-auto relative">
+            <form id="chat-form" class="flex gap-2 relative">
+                <input 
+                    type="text" 
+                    id="question-input" 
+                    class="w-full bg-slate-100 border border-slate-300 rounded-full py-3 pl-5 pr-14 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all text-slate-800"
+                    placeholder="Ask about financial reports, databases, or both..." 
+                    required autocomplete="off"
+                />
+                <button 
+                    type="submit" 
+                    id="submit-btn"
+                    class="absolute right-1.5 top-1.5 bottom-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-full w-10 flex items-center justify-center transition-colors disabled:bg-slate-400"
+                >
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+            <div class="text-center mt-2 text-xs text-slate-400">
+                The router agent will automatically direct your query to the correct subsystems.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const chatForm = document.getElementById('chat-form');
+        const questionInput = document.getElementById('question-input');
+        const chatContainer = document.getElementById('chat-container');
+        const submitBtn = document.getElementById('submit-btn');
+
+        function fillQuery(text) {
+            questionInput.value = text;
+            questionInput.focus();
+        }
+
+        function scrollToBottom() {
+            chatContainer.scrollTo({ top: chatContainer.scrollHeight, behavior: 'smooth' });
+        }
+
+        function addUserMessage(text) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'flex flex-col gap-2 w-full max-w-3xl mb-6 ml-auto items-end';
+            msgDiv.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-500">You</span>
+                    <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                </div>
+                <div class="bg-blue-600 text-white rounded-2xl rounded-tr-none p-4 shadow-sm">
+                    ${text}
+                </div>
+            `;
+            chatContainer.appendChild(msgDiv);
+            scrollToBottom();
+        }
+
+        function addBotMessageContainer() {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'flex flex-col gap-2 w-full max-w-4xl mb-6';
+            
+            // Generate unique ID for this response content
+            const contentId = 'content-' + Date.now();
+            const logsId = 'logs-' + Date.now();
+            
+            msgDiv.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm shadow-sm">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-500">Agents Processing...</span>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-5 shadow-sm">
+                    
+                    <!-- Activity Logs Area -->
+                    <div id="${logsId}" class="flex flex-wrap gap-2 mb-2"></div>
+                    
+                    <!-- Main Content Area -->
+                    <div id="${contentId}" class="markdown-body text-slate-700 mt-2 min-h-[24px]">
+                        <div class="typing-indicator mt-1">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatContainer.appendChild(msgDiv);
+            scrollToBottom();
+            return { contentEl: document.getElementById(contentId), logsEl: document.getElementById(logsId) };
+        }
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const question = questionInput.value.trim();
+            if (!question) return;
+
+            // UI State updates
+            questionInput.value = '';
+            questionInput.disabled = true;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+            addUserMessage(question);
+            const { contentEl, logsEl } = addBotMessageContainer();
+
+            try {
+                const eventSource = new EventSource(`/chat/stream?question=${encodeURIComponent(question)}`);
+                let finalAnswer = "";
+
+                eventSource.onmessage = function(event) {
+                    const data = event.data;
+                    
+                    if (data.includes("[Router]")) {
+                        // Extract booleans
+                        const rag = data.includes("needs_rag=True");
+                        const sql = data.includes("needs_sql=True");
+                        let badgeHtml = `<span class="agent-badge agent-router"><i class="fa-solid fa-route"></i> Routed to: `;
+                        if(rag && sql) badgeHtml += `RAG & SQL`;
+                        else if(rag) badgeHtml += `RAG`;
+                        else if(sql) badgeHtml += `SQL`;
+                        else badgeHtml += `Direct`;
+                        badgeHtml += `</span>`;
+                        logsEl.innerHTML += badgeHtml;
+                    } 
+                    else if (data.includes("[RAG Agent]")) {
+                        logsEl.innerHTML += `<span class="agent-badge agent-rag"><i class="fa-solid fa-file-lines"></i> RAG Searched Docs</span>`;
+                    }
+                    else if (data.includes("[SQL Agent]")) {
+                        logsEl.innerHTML += `<span class="agent-badge agent-sql"><i class="fa-solid fa-database"></i> SQL Queried DB</span>`;
+                    }
+                    else {
+                        // This is the final answer chunk
+                        // Remove the typing indicator if it's still there
+                        if(contentEl.querySelector('.typing-indicator')) {
+                            contentEl.innerHTML = '';
+                        }
+                        
+                        // Replace the basic <br> with newline for marked to parse properly
+                        finalAnswer += data.replace(/<br>/g, '\n');
+                        
+                        // Parse markdown
+                        contentEl.innerHTML = marked.parse(finalAnswer);
+                    }
+                    scrollToBottom();
+                };
+
+                eventSource.addEventListener('end', function() {
+                    eventSource.close();
+                    // Reset UI
+                    questionInput.disabled = false;
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i>';
+                    questionInput.focus();
+                    
+                    // Update header name
+                    contentEl.parentElement.previousElementSibling.querySelector('span').innerText = "Synthesizer Agent";
+                });
+
+                eventSource.onerror = function(event) {
+                    console.error("SSE Error:", event);
+                    eventSource.close();
+                    contentEl.innerHTML = `<p class="text-red-500"><i class="fa-solid fa-triangle-exclamation"></i> Connection error occurred.</p>`;
+                    questionInput.disabled = false;
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i>';
+                };
+
+            } catch (error) {
+                console.error(error);
+                contentEl.innerHTML = `<p class="text-red-500">Failed to connect to the server.</p>`;
+                questionInput.disabled = false;
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i>';
+            }
+        });
+    </script>
+</body>
+</html>
